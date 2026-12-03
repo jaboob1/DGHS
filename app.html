@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة الصرف</title>
+<style>
+  :root{
+    --bg:#eef2f1; --card:#ffffff; --ink:#1c2b2a; --muted:#5d6f6d;
+    --line:#cfdad8; --accent:#0f5c57; --accent-ink:#ffffff;
+    --calc:#f1f6f5; --warn:#a63a1f; --ok:#0f5c57;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121918; --card:#1a2423; --ink:#e7efee; --muted:#9db0ae;
+      --line:#2e3d3b; --accent:#4fb3aa; --accent-ink:#0c1514;
+      --calc:#202c2b; --warn:#ff9a7a; --ok:#4fb3aa;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+    line-height:1.6;padding:16px}
+  .wrap{max-width:640px;margin:0 auto}
+  h1{font-size:1.4rem;margin:8px 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+  .card h2{font-size:1rem;margin:0 0 12px;color:var(--accent)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+  label{display:block;font-size:.9rem;color:var(--muted);margin-bottom:4px}
+  input{width:100%;font:inherit;font-size:1rem;padding:9px 10px;border:1px solid var(--line);
+    border-radius:6px;background:var(--card);color:var(--ink)}
+  input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  input[readonly]{background:var(--calc);font-weight:600}
+  .full{grid-column:1/-1}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    padding:9px 0;border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:0}
+  .row span:first-child{color:var(--muted);font-size:.95rem}
+  .row b{font-variant-numeric:tabular-nums;font-size:1.05rem}
+  .net{margin-top:8px;padding:12px;border-radius:8px;background:var(--accent);color:var(--accent-ink);
+    display:flex;justify-content:space-between;align-items:baseline}
+  .net b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+  .late{color:var(--warn)} .ontime{color:var(--ok)}
+  .note{font-size:.85rem;color:var(--muted);margin-top:8px}
+  button{font:inherit;padding:9px 16px;border-radius:6px;border:1px solid var(--accent);
+    background:transparent;color:var(--accent);cursor:pointer}
+  button:hover{background:var(--calc)}
+  @media print{body{background:#fff}button{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>حاسبة الصرف</h1>
+
+  <div class="card">
+    <h2>مدة التنفيذ</h2>
+    <div class="grid">
+      <div>
+        <label for="orderDate">تاريخ أمر التوريد</label>
+        <input type="date" id="orderDate">
+      </div>
+      <div>
+        <label for="dueDate">تاريخ التسليم الفعلي</label>
+        <input type="date" id="dueDate">
+      </div>
+      <div>
+        <label for="period">فترة الإنجاز (يوم)</label>
+        <input type="text" id="period" readonly placeholder="—">
+      </div>
+      <div>
+        <label for="actualDays">التسليم خلال الفترةالمحددة</label>
+        <input type="number" id="actualDays" min="0" step="1" inputmode="numeric" placeholder="0">
+      </div>
+      <div class="full">
+        <div class="row"><span>أيام التأخير</span><b id="lateDays">0</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>المبالغ</h2>
+    <div class="grid">
+      <div class="full">
+        <label for="amount">مبلغ الفاتورة</label>
+        <input type="number" id="amount" min="0" step="0.001" inputmode="decimal" placeholder="0.000">
+      </div>
+    </div>
+    <div class="row"><span>ضريبة القيمة المضافة (5%)</span><b id="vat">0.000</b></div>
+    <div class="row"><span>إجمالي الفاتورة مع الضريبة</span><b id="total">0.000</b></div>
+    <div class="row"><span>غرامة التأخير <small id="penRate"></small></span><b id="penalty" class="">0.000</b></div>
+    <div class="row"><span>مساهمة التدريب (1.2%)</span><b id="training">0.000</b></div>
+    <div class="net"><span>صافي المبلغ المستحق</span><b id="net">0.000</b></div>
+    <p class="note">أيام التأخير = فترة الإنجاز (من أمر التوريد إلى التسليم الفعلي) − عدد أيام التسليم المحددة. غرامة التأخير: من 1 إلى 19 يوم = 5% من الإجمالي مع الضريبة، وأكثر من 19 يوم = 10%. صافي المبلغ = الإجمالي مع الضريبة − الغرامة − مساهمة التدريب.</p>
+  </div>
+
+  <button type="button" id="reset">مسح الحقول</button>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var f = function(n){ return (Math.round(n * 1000) / 1000).toFixed(3); };
+
+  function diffDays(a, b){
+    if(!a || !b) return null;
+    var d1 = new Date(a + "T00:00:00"), d2 = new Date(b + "T00:00:00");
+    return Math.round((d2 - d1) / 86400000);
+  }
+
+  function calc(){
+    var period = diffDays($("orderDate").value, $("dueDate").value);
+    $("period").value = (period === null) ? "" : period;
+
+    var allowed = parseInt($("actualDays").value, 10);
+    var late = 0;
+    if(period !== null && !isNaN(allowed)) late = Math.max(0, period - allowed);
+    $("lateDays").textContent = late;
+    $("lateDays").className = late > 0 ? "late" : "ontime";
+
+    var amount = parseFloat($("amount").value) || 0;
+    var vat = amount * 0.05;
+    var total = amount + vat;
+
+    var rate = 0;
+    if(late >= 20) rate = 0.10;
+    else if(late >= 1) rate = 0.05;
+    var penalty = total * rate;
+    var training = total * 0.012;
+    var net = total - penalty - training;
+
+    $("vat").textContent = f(vat);
+    $("total").textContent = f(total);
+    $("penalty").textContent = f(penalty);
+    $("penalty").className = penalty > 0 ? "late" : "";
+    $("penRate").textContent = rate ? "(" + (rate * 100) + "%)" : "";
+    $("training").textContent = f(training);
+    $("net").textContent = f(net);
+  }
+
+  ["orderDate","dueDate","actualDays","amount"].forEach(function(id){
+    $(id).addEventListener("input", calc);
+    $(id).addEventListener("change", calc);
+  });
+  $("reset").addEventListener("click", function(){
+    ["orderDate","dueDate","actualDays","amount"].forEach(function(id){ $(id).value = ""; });
+    calc();
+  });
+  calc();
+})();
+</script>
+</body>
+</html>
