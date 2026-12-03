@@ -24,7 +24,7 @@
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
   body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif;line-height:1.65;
+    font-family:Arial,"Sakkal Majalla","Traditional Arabic",Tahoma,"Times New Roman",sans-serif;line-height:1.65;
     min-height:100vh;display:flex;flex-direction:column}
 
   .hero{background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);
@@ -47,6 +47,9 @@
   .step{width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--brand);
     display:grid;place-items:center;font-weight:700;font-size:.9rem;flex:none}
   .card-h h2{margin:0;font-size:1.08rem}
+
+  .sub{margin:0 0 12px;font-size:.95rem;font-weight:700;color:var(--brand)}
+  .divider{border:0;border-top:1px dashed var(--line);margin:20px 0}
 
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:520px){.grid{grid-template-columns:1fr}}
@@ -100,10 +103,54 @@
     padding:18px 16px;color:var(--muted);font-size:.9rem}
   footer b{color:var(--ink)}
 
+  /* ===== الطباعة: A4 في صفحة واحدة ===== */
+  @page{size:A4 portrait;margin:10mm}
   @media print{
-    body{background:#fff}.hero{padding:16px;background:#fff;color:#000}
-    .actions{display:none}main{margin-top:0}.card{box-shadow:none}.summary{position:static}
-    .net{background:#eee;color:#000}
+    :root{
+      --bg:#fff; --surface:#fff; --ink:#000; --muted:#333; --line:#bbb; --field:#fff;
+      --brand:#0b5c58; --tint:#eef5f4; --warn:#000;
+    }
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none !important}
+    html,body{width:190mm;height:auto;min-height:0;background:#fff;font-size:11pt;line-height:1.45}
+    body{display:block}
+    .hero{padding:8px 0 10px;background:#fff !important;color:#000 !important;border-bottom:2px solid var(--brand);margin-bottom:10px}
+    .hero-in{max-width:none;gap:10px}
+    .logo{width:36px;height:36px;background:var(--tint);color:var(--brand)}
+    .logo svg{width:20px;height:20px}
+    .hero h1{font-size:16pt}
+    .hero p{font-size:10pt;opacity:1}
+    main{max-width:none;margin:0;padding:0}
+    .layout{display:grid !important;grid-template-columns:1fr 1fr !important;gap:10px;align-items:stretch}
+    .layout > section{display:flex;flex-direction:column}
+    .layout > section > .card{flex:1}
+    .layout > .summary{display:flex;flex-direction:column;height:100%}
+    .layout > .summary .net{margin-top:auto}
+    .layout > .summary .lines{margin-bottom:10px}
+    .card{padding:10px 12px;margin:0;border:1px solid #999;border-radius:8px;break-inside:avoid;page-break-inside:avoid}
+    .card-h{margin-bottom:8px}
+    .card-h h2{font-size:11.5pt}
+    .step{width:22px;height:22px;font-size:9pt}
+    .sub{font-size:10.5pt;margin-bottom:6px}
+    .divider{margin:10px 0}
+    .grid{grid-template-columns:1fr 1fr !important;gap:8px}
+    label{font-size:9pt;margin-bottom:2px}
+    input{padding:5px 8px;font-size:10.5pt;border:1px solid #999;background:#fff;color:#000;border-radius:6px}
+    input[readonly]{background:var(--tint);color:#000}
+    input[type=date]::-webkit-calendar-picker-indicator{display:none}
+    .unit{bottom:6px;font-size:8pt}
+    .badge{font-size:9.5pt;padding:3px 10px;background:#fff !important;color:#000 !important;border:1px solid #999 !important}
+    .rules{margin-top:10px;padding:8px 10px;font-size:9pt}
+    .summary{position:static !important}
+    .lines li{padding:6px 0}
+    .lines li span{font-size:10pt}
+    .lines li b{font-size:10.5pt}
+    .lines li.strong b{font-size:11pt}
+    .net{margin-top:10px;padding:10px 12px;background:#e9f1f0 !important;color:#000 !important;border:1.5px solid var(--brand);border-radius:8px}
+    .net span,.net em{opacity:1}
+    .net b{font-size:15pt}
+    .actions{display:none !important}
+    footer{margin-top:10px;padding:6px 0 0;background:#fff;font-size:9pt;border-top:1px solid #999}
+    html,body{overflow:hidden}
   }
 </style>
 </head>
@@ -129,7 +176,9 @@
 
     <section>
       <div class="card">
-        <div class="card-h"><span class="step">1</span><h2>مدة التنفيذ</h2></div>
+        <div class="card-h"><span class="step">1</span><h2>بيانات الصرف</h2></div>
+
+        <h3 class="sub">مدة التنفيذ</h3>
         <div class="grid">
           <div class="field">
             <label for="orderDate">تاريخ أمر التوريد</label>
@@ -145,7 +194,7 @@
             <span class="unit">يوم</span>
           </div>
           <div class="field has-unit">
-            <label for="actualDays">عدد أيام التسليم المحددة</label>
+            <label for="actualDays">  التسليم خلال فترة</label>
             <input type="number" id="actualDays" min="0" step="1" inputmode="numeric" placeholder="0">
             <span class="unit">يوم</span>
           </div>
@@ -153,10 +202,10 @@
             <span class="badge" id="status"><i></i><span id="statusText">أدخل التواريخ لعرض حالة التسليم</span></span>
           </div>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-h"><span class="step">2</span><h2>الفاتورة</h2></div>
+        <hr class="divider">
+
+        <h3 class="sub">الفاتورة</h3>
         <div class="grid">
           <div class="field has-unit full">
             <label for="amount">مبلغ الفاتورة</label>
@@ -172,7 +221,7 @@
     </section>
 
     <aside class="card summary" aria-live="polite">
-      <div class="card-h"><span class="step">3</span><h2>ملخص الصرف</h2></div>
+      <div class="card-h"><span class="step">2</span><h2>ملخص الصرف</h2></div>
       <ul class="lines">
         <li><span>مبلغ الفاتورة</span><b id="base">0.000</b></li>
         <li><span>ضريبة القيمة المضافة<small>5% من مبلغ الفاتورة</small></span><b id="vat">0.000</b></li>
@@ -194,7 +243,7 @@
 </main>
 
 <footer>
-  جميع الحقوق محفوظة © <span id="year">2026</span> — <b>محمد جعبوب</b>
+  جميع الحقوق محفوظة ©️ <span id="year">2026</span> — <b>محمد جعبوب</b>
 </footer>
 
 <script>
