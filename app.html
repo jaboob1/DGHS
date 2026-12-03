@@ -6,101 +6,202 @@
 <title>حاسبة الصرف</title>
 <style>
   :root{
-    --bg:#eef2f1; --card:#ffffff; --ink:#1c2b2a; --muted:#5d6f6d;
-    --line:#cfdad8; --accent:#0f5c57; --accent-ink:#ffffff;
-    --calc:#f1f6f5; --warn:#a63a1f; --ok:#0f5c57;
+    --bg:#f4f6f8; --surface:#ffffff; --ink:#0f1f2e; --muted:#5b6b7b;
+    --line:#e3e8ee; --field:#f8fafc;
+    --brand:#0b5c58; --brand-2:#14807a; --brand-ink:#ffffff; --tint:#e6f3f2;
+    --ok:#12805c; --ok-bg:#e3f5ee; --warn:#b4411f; --warn-bg:#fdeae3; --danger:#a1221f; --danger-bg:#fbe4e3;
+    --shadow:0 1px 2px rgba(15,31,46,.06),0 8px 24px rgba(15,31,46,.06);
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#121918; --card:#1a2423; --ink:#e7efee; --muted:#9db0ae;
-      --line:#2e3d3b; --accent:#4fb3aa; --accent-ink:#0c1514;
-      --calc:#202c2b; --warn:#ff9a7a; --ok:#4fb3aa;
+      --bg:#0c1319; --surface:#141d26; --ink:#e8eef4; --muted:#93a4b5;
+      --line:#233140; --field:#101920;
+      --brand:#2aa59d; --brand-2:#1f8a83; --brand-ink:#06201e; --tint:#12302f;
+      --ok:#4cc99b; --ok-bg:#12302a; --warn:#ff9f7d; --warn-bg:#3a2119; --danger:#ff8c88; --danger-bg:#3a1c1b;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
     }
   }
   *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
   body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
-    line-height:1.6;padding:16px}
-  .wrap{max-width:640px;margin:0 auto}
-  h1{font-size:1.4rem;margin:8px 0 16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
-  .card h2{font-size:1rem;margin:0 0 12px;color:var(--accent)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,Arial,sans-serif;line-height:1.65;
+    min-height:100vh;display:flex;flex-direction:column}
+
+  .hero{background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 100%);
+    color:var(--brand-ink);padding:34px 20px 74px}
+  @media (prefers-color-scheme: dark){.hero{background:linear-gradient(135deg,#0f3d3a,#13514d);color:#e8f6f5}}
+  .hero-in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:16px}
+  .logo{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.18);
+    display:grid;place-items:center;flex:none}
+  .logo svg{width:28px;height:28px}
+  .hero h1{margin:0;font-size:1.7rem;font-weight:700;letter-spacing:.2px}
+  .hero p{margin:2px 0 0;opacity:.88;font-size:.98rem}
+
+  main{max-width:1040px;width:100%;margin:-48px auto 0;padding:0 16px 32px;flex:1}
+  .layout{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+  @media(max-width:860px){.layout{grid-template-columns:1fr}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
+  .card-h{display:flex;align-items:center;gap:10px;margin:0 0 16px}
+  .step{width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--brand);
+    display:grid;place-items:center;font-weight:700;font-size:.9rem;flex:none}
+  .card-h h2{margin:0;font-size:1.08rem}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:520px){.grid{grid-template-columns:1fr}}
-  label{display:block;font-size:.9rem;color:var(--muted);margin-bottom:4px}
-  input{width:100%;font:inherit;font-size:1rem;padding:9px 10px;border:1px solid var(--line);
-    border-radius:6px;background:var(--card);color:var(--ink)}
-  input:focus{outline:2px solid var(--accent);outline-offset:1px}
-  input[readonly]{background:var(--calc);font-weight:600}
   .full{grid-column:1/-1}
-  .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
-    padding:9px 0;border-bottom:1px dashed var(--line)}
-  .row:last-child{border-bottom:0}
-  .row span:first-child{color:var(--muted);font-size:.95rem}
-  .row b{font-variant-numeric:tabular-nums;font-size:1.05rem}
-  .net{margin-top:8px;padding:12px;border-radius:8px;background:var(--accent);color:var(--accent-ink);
-    display:flex;justify-content:space-between;align-items:baseline}
-  .net b{font-size:1.3rem;font-variant-numeric:tabular-nums}
-  .late{color:var(--warn)} .ontime{color:var(--ok)}
-  .note{font-size:.85rem;color:var(--muted);margin-top:8px}
-  button{font:inherit;padding:9px 16px;border-radius:6px;border:1px solid var(--accent);
-    background:transparent;color:var(--accent);cursor:pointer}
-  button:hover{background:var(--calc)}
-  @media print{body{background:#fff}button{display:none}}
+  label{display:block;font-size:.88rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+  .field{position:relative}
+  input{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--field);
+    border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;
+    transition:border-color .15s, box-shadow .15s, background .15s}
+  input:hover{border-color:var(--muted)}
+  input:focus{outline:0;border-color:var(--brand);background:var(--surface);
+    box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 18%,transparent)}
+  input[readonly]{background:var(--tint);border-color:transparent;font-weight:700;color:var(--brand);cursor:default}
+  .unit{position:absolute;inset-inline-end:12px;bottom:12px;font-size:.82rem;color:var(--muted);pointer-events:none}
+  .has-unit input{padding-inline-end:52px}
+
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+    font-size:.9rem;font-weight:700;background:var(--field);color:var(--muted);border:1px solid var(--line)}
+  .badge.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+  .badge.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+  .badge.danger{background:var(--danger-bg);color:var(--danger);border-color:transparent}
+  .badge i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+
+  .summary{position:sticky;top:16px}
+  .lines{margin:0;padding:0;list-style:none}
+  .lines li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    padding:12px 0;border-bottom:1px solid var(--line)}
+  .lines li span{color:var(--muted);font-size:.94rem}
+  .lines li small{display:block;font-size:.78rem;opacity:.85}
+  .lines li b{font-size:1.04rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lines li.minus b{color:var(--warn)}
+  .lines li.strong b{font-size:1.15rem}
+  .net{margin-top:16px;border-radius:14px;padding:18px;
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));color:var(--brand-ink)}
+  @media (prefers-color-scheme: dark){.net{background:linear-gradient(135deg,#14625d,#1b7b75);color:#eafaf8}}
+  .net span{font-size:.92rem;opacity:.9}
+  .net b{display:block;font-size:1.85rem;font-variant-numeric:tabular-nums;line-height:1.3}
+  .net em{font-style:normal;font-size:.9rem;opacity:.85;margin-inline-start:6px}
+
+  .rules{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:var(--field);
+    border:1px solid var(--line);font-size:.84rem;color:var(--muted)}
+  .rules b{color:var(--ink)}
+  .actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;padding:10px 18px;
+    border:1.5px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s}
+  button:hover{border-color:var(--brand);color:var(--brand)}
+  button.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+  button.primary:hover{background:var(--brand-2);color:var(--brand-ink)}
+
+  footer{border-top:1px solid var(--line);background:var(--surface);text-align:center;
+    padding:18px 16px;color:var(--muted);font-size:.9rem}
+  footer b{color:var(--ink)}
+
+  @media print{
+    body{background:#fff}.hero{padding:16px;background:#fff;color:#000}
+    .actions{display:none}main{margin-top:0}.card{box-shadow:none}.summary{position:static}
+    .net{background:#eee;color:#000}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>حاسبة الصرف</h1>
 
-  <div class="card">
-    <h2>مدة التنفيذ</h2>
-    <div class="grid">
-      <div>
-        <label for="orderDate">تاريخ أمر التوريد</label>
-        <input type="date" id="orderDate">
-      </div>
-      <div>
-        <label for="dueDate">تاريخ التسليم الفعلي</label>
-        <input type="date" id="dueDate">
-      </div>
-      <div>
-        <label for="period">فترة الإنجاز (يوم)</label>
-        <input type="text" id="period" readonly placeholder="—">
-      </div>
-      <div>
-        <label for="actualDays">التسليم خلال الفترة المحددة</label>
-        <input type="number" id="actualDays" min="0" step="1" inputmode="numeric" placeholder="0">
-      </div>
-      <div class="full">
-        <div class="row"><span>أيام التأخير</span><b id="lateDays">0</b></div>
-      </div>
+<header class="hero">
+  <div class="hero-in">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6.5" width="8" height="3.5" rx=".8"/>
+        <path d="M8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17.5h.01M12 17.5h.01M15.5 17.5h.01"/>
+      </svg>
+    </div>
+    <div>
+      <h1>حاسبة الصرف</h1>
+      <p>احتساب الضريبة وغرامة التأخير ومساهمة التدريب وصافي المبلغ المستحق</p>
     </div>
   </div>
+</header>
 
-  <div class="card">
-    <h2>المبالغ</h2>
-    <div class="grid">
-      <div class="full">
-        <label for="amount">مبلغ الفاتورة</label>
-        <input type="number" id="amount" min="0" step="0.001" inputmode="decimal" placeholder="0.000">
+<main>
+  <div class="layout">
+
+    <section>
+      <div class="card">
+        <div class="card-h"><span class="step">1</span><h2>مدة التنفيذ</h2></div>
+        <div class="grid">
+          <div class="field">
+            <label for="orderDate">تاريخ أمر التوريد</label>
+            <input type="date" id="orderDate">
+          </div>
+          <div class="field">
+            <label for="dueDate">تاريخ التسليم الفعلي</label>
+            <input type="date" id="dueDate">
+          </div>
+          <div class="field has-unit">
+            <label for="period">فترة الإنجاز</label>
+            <input type="text" id="period" readonly placeholder="—">
+            <span class="unit">يوم</span>
+          </div>
+          <div class="field has-unit">
+            <label for="actualDays">عدد أيام التسليم المحددة</label>
+            <input type="number" id="actualDays" min="0" step="1" inputmode="numeric" placeholder="0">
+            <span class="unit">يوم</span>
+          </div>
+          <div class="full">
+            <span class="badge" id="status"><i></i><span id="statusText">أدخل التواريخ لعرض حالة التسليم</span></span>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="row"><span>ضريبة القيمة المضافة (5%)</span><b id="vat">0.000</b></div>
-    <div class="row"><span>إجمالي الفاتورة مع الضريبة</span><b id="total">0.000</b></div>
-    <div class="row"><span>غرامة التأخير <small id="penRate"></small></span><b id="penalty" class="">0.000</b></div>
-    <div class="row"><span>مساهمة التدريب (1.2%)</span><b id="training">0.000</b></div>
-    <div class="net"><span>صافي المبلغ المستحق</span><b id="net">0.000</b></div>
-    <p class="note">أيام التأخير = فترة الإنجاز (من أمر التوريد إلى التسليم الفعلي) − عدد أيام التسليم المحددة. غرامة التأخير: من 1 إلى 19 يوم = 5% من الإجمالي مع الضريبة، وأكثر من 19 يوم = 10%. صافي المبلغ = الإجمالي مع الضريبة − الغرامة − مساهمة التدريب.</p>
-  </div>
 
-  <button type="button" id="reset">مسح الحقول</button>
-</div>
+      <div class="card">
+        <div class="card-h"><span class="step">2</span><h2>الفاتورة</h2></div>
+        <div class="grid">
+          <div class="field has-unit full">
+            <label for="amount">مبلغ الفاتورة</label>
+            <input type="number" id="amount" min="0" step="0.001" inputmode="decimal" placeholder="0.000">
+            <span class="unit">ر.ع</span>
+          </div>
+        </div>
+        <div class="rules">
+          <b>قواعد الاحتساب:</b> أيام التأخير = فترة الإنجاز − عدد أيام التسليم المحددة.
+          غرامة التأخير: من 1 إلى 19 يوم = <b>5%</b>، وأكثر من 19 يوم = <b>10%</b> من إجمالي الفاتورة مع الضريبة.
+        </div>
+      </div>
+    </section>
+
+    <aside class="card summary" aria-live="polite">
+      <div class="card-h"><span class="step">3</span><h2>ملخص الصرف</h2></div>
+      <ul class="lines">
+        <li><span>مبلغ الفاتورة</span><b id="base">0.000</b></li>
+        <li><span>ضريبة القيمة المضافة<small>5% من مبلغ الفاتورة</small></span><b id="vat">0.000</b></li>
+        <li class="strong"><span>إجمالي الفاتورة مع الضريبة</span><b id="total">0.000</b></li>
+        <li class="minus"><span>غرامة التأخير<small id="penRate">لا يوجد تأخير</small></span><b id="penalty">0.000</b></li>
+        <li class="minus"><span>مساهمة التدريب<small>1.2% من الإجمالي مع الضريبة</small></span><b id="training">0.000</b></li>
+      </ul>
+      <div class="net">
+        <span>صافي المبلغ المستحق</span>
+        <b><span id="net" style="opacity:1;font-size:inherit">0.000</span><em>ر.ع</em></b>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="print">طباعة</button>
+        <button type="button" id="reset">مسح الحقول</button>
+      </div>
+    </aside>
+
+  </div>
+</main>
+
+<footer>
+  جميع الحقوق محفوظة © <span id="year">2026</span> — <b>محمد جعبوب</b>
+</footer>
 
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var f = function(n){ return (Math.round(n * 1000) / 1000).toFixed(3); };
+  $("year").textContent = new Date().getFullYear();
 
   function diffDays(a, b){
     if(!a || !b) return null;
@@ -108,32 +209,38 @@
     return Math.round((d2 - d1) / 86400000);
   }
 
+  function setStatus(cls, text){
+    $("status").className = "badge " + cls;
+    $("statusText").textContent = text;
+  }
+
   function calc(){
     var period = diffDays($("orderDate").value, $("dueDate").value);
     $("period").value = (period === null) ? "" : period;
 
     var allowed = parseInt($("actualDays").value, 10);
-    var late = 0;
-    if(period !== null && !isNaN(allowed)) late = Math.max(0, period - allowed);
-    $("lateDays").textContent = late;
-    $("lateDays").className = late > 0 ? "late" : "ontime";
+    var late = 0, ready = (period !== null && !isNaN(allowed));
+    if(ready) late = Math.max(0, period - allowed);
+
+    if(period !== null && period < 0) setStatus("danger", "تاريخ التسليم قبل تاريخ أمر التوريد");
+    else if(!ready) setStatus("", "أدخل التواريخ وعدد الأيام لعرض حالة التسليم");
+    else if(late === 0) setStatus("ok", "تم التسليم في الموعد — لا توجد غرامة");
+    else if(late < 20) setStatus("warn", "متأخر " + late + " يوم — غرامة 5%");
+    else setStatus("danger", "متأخر " + late + " يوم — غرامة 10%");
 
     var amount = parseFloat($("amount").value) || 0;
     var vat = amount * 0.05;
     var total = amount + vat;
-
-    var rate = 0;
-    if(late >= 20) rate = 0.10;
-    else if(late >= 1) rate = 0.05;
+    var rate = late >= 20 ? 0.10 : (late >= 1 ? 0.05 : 0);
     var penalty = total * rate;
     var training = total * 0.012;
     var net = total - penalty - training;
 
+    $("base").textContent = f(amount);
     $("vat").textContent = f(vat);
     $("total").textContent = f(total);
     $("penalty").textContent = f(penalty);
-    $("penalty").className = penalty > 0 ? "late" : "";
-    $("penRate").textContent = rate ? "(" + (rate * 100) + "%)" : "";
+    $("penRate").textContent = rate ? (late + " يوم تأخير — " + (rate * 100) + "% من الإجمالي مع الضريبة") : "لا يوجد تأخير";
     $("training").textContent = f(training);
     $("net").textContent = f(net);
   }
@@ -146,6 +253,7 @@
     ["orderDate","dueDate","actualDays","amount"].forEach(function(id){ $(id).value = ""; });
     calc();
   });
+  $("print").addEventListener("click", function(){ window.print(); });
   calc();
 })();
 </script>
