@@ -34,8 +34,10 @@
   .logo{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.18);
     display:grid;place-items:center;flex:none}
   .logo svg{width:28px;height:28px}
-  .hero h1{margin:0;font-size:1.7rem;font-weight:700;letter-spacing:.2px}
+  .hero h1{margin:0;font-size:1.35rem;font-weight:700;letter-spacing:.2px}
   .hero p{margin:2px 0 0;opacity:.88;font-size:.98rem}
+  .hero .hl{margin:4px 0 0;opacity:1;font-size:1.35rem;font-weight:700;letter-spacing:.2px;line-height:1.3}
+  .hero h1{line-height:1.3}
 
 
   .topbar{background:#fff;border-bottom:1px solid #dfe5ea;padding:12px 32px;
@@ -89,6 +91,9 @@
   .lines li.minus b{color:var(--warn)}
   .lines li.strong b{font-size:1.15rem;color:var(--warn)}
   .lines li em.cur{font-style:normal;font-size:.86rem;font-weight:600;color:var(--muted);margin-inline-start:5px}
+  .vatchk{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:inherit;font-weight:inherit;color:inherit;cursor:pointer}
+  .lines input[type=checkbox]{width:19px;height:19px;padding:0;margin:0;border:0;flex:none;accent-color:var(--brand);cursor:pointer}
+  .lines li b.exempt{font-size:.98rem;white-space:normal;text-align:end;color:var(--muted);max-width:55%}
   .net{margin-top:16px;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;
     background:linear-gradient(135deg,var(--brand),var(--brand-2));color:var(--brand-ink)}
   @media (prefers-color-scheme: dark){.net{background:linear-gradient(135deg,#14625d,#1b7b75);color:#eafaf8}}
@@ -126,7 +131,8 @@
     .logo svg{width:20px;height:20px}
     .topbar{padding:0 0 6px;border-bottom:1px solid #999}
     .topbar img{height:80px}
-    .hero h1{font-size:16pt}
+    .hero h1{font-size:14pt}
+    .hero .hl{font-size:14pt;margin-top:2px}
     .hero p{font-size:10pt;opacity:1}
     main{max-width:none;margin:0;padding:0}
     .layout{display:grid !important;grid-template-columns:1fr 1fr !important;gap:10px;align-items:stretch}
@@ -183,8 +189,8 @@
       </svg>
     </div>
     <div>
-      <h1>حاسبة الصرف</h1>
-      <p>حاسبة صرف أوامر الشراء  - قسم الإيرادات والمصروفات</p>
+      <h1>حاسبة صرف أوامر الشراء - قسم الإيرادات والمصروفات</h1>
+      <p class="hl">المديرية العامة للخدمات الصحية لمحافظة ظفار</p>
     </div>
     </div>
 </header>
@@ -242,7 +248,7 @@
       <div class="card-h"><span class="step">2</span><h2>ملخص الصرف</h2></div>
       <ul class="lines">
         <li><span>مبلغ الفاتورة</span><b><bdi id="base">0.000</bdi><em class="cur">ر.ع</em></b></li>
-        <li><span>ضريبة القيمة المضافة<small>5% من مبلغ الفاتورة</small></span><b><bdi id="vat">0.000</bdi><em class="cur">ر.ع</em></b></li>
+        <li><span><label class="vatchk"><input type="checkbox" id="vatOn" checked> ضريبة القيمة المضافة</label><small id="vatNote">5% من مبلغ الفاتورة</small></span><b id="vatB"><bdi id="vat">0.000</bdi><em class="cur" id="vatCur">ر.ع</em></b></li>
         <li class="strong"><span>( المادة الأولى ) إجمالي الفاتورة مع الضريبة</span><b><bdi id="total">0.000</bdi><em class="cur">ر.ع</em></b></li>
         <li class="minus"><span>( المادة الثانية ) مساهمة التدريب<small>1.2% من الإجمالي مع الضريبة</small></span><b><bdi id="training">0.000</bdi><em class="cur">ر.ع</em></b></li>
         <li class="minus"><span>( المادة الثالثة ) غرامة التأخير أن وجدت<small id="penRate">لا يوجد تأخير</small></span><b><bdi id="penalty">0.000</bdi><em class="cur">ر.ع</em></b></li>
@@ -296,7 +302,8 @@
     else setStatus("danger", "متأخر " + late + " يوم — غرامة 10%");
 
     var amount = parseFloat($("amount").value) || 0;
-    var vat = amount * 0.05;
+    var vatOn = $("vatOn").checked;
+    var vat = vatOn ? amount * 0.05 : 0;
     var total = amount + vat;
     var rate = late >= 20 ? 0.10 : (late >= 1 ? 0.05 : 0);
     var penalty = rate ? Math.max(total * rate, 5) : 0;
@@ -305,7 +312,10 @@
     var net = total - penalty - training;
 
     $("base").textContent = f(amount);
-    $("vat").textContent = f(vat);
+    $("vat").textContent = vatOn ? f(vat) : "لا تخضع لضريبة القيمة المضافة";
+    $("vatCur").style.display = vatOn ? "" : "none";
+    $("vatB").className = vatOn ? "" : "exempt";
+    $("vatNote").textContent = vatOn ? "5% من مبلغ الفاتورة" : "غير محتسبة ضمن الإجمالي";
     $("total").textContent = f(total);
     $("penalty").textContent = f(penalty);
     $("penRate").textContent = rate ? (late + " يوم تأخير — " + (rate * 100) + "% من الإجمالي مع الضريبة" + (minApplied ? " (طُبّق الحد الأدنى 5.000 ر.ع)" : "")) : "لا يوجد تأخير";
@@ -313,12 +323,13 @@
     $("net").textContent = f(net);
   }
 
-  ["orderDate","dueDate","actualDays","amount"].forEach(function(id){
+  ["orderDate","dueDate","actualDays","amount","vatOn"].forEach(function(id){
     $(id).addEventListener("input", calc);
     $(id).addEventListener("change", calc);
   });
   $("reset").addEventListener("click", function(){
     ["orderDate","dueDate","actualDays","amount"].forEach(function(id){ $(id).value = ""; });
+    $("vatOn").checked = true;
     calc();
   });
   $("print").addEventListener("click", function(){ window.print(); });
