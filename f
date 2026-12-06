@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar">
-<head>
+<head> 
   <meta charset="UTF-8">
   <title>حاسبة dghs</title>
   <style>
