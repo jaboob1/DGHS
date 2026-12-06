@@ -1,163 +1,303 @@
-
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الصفحة الرئيسية</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        
-        body {
-            background: linear-gradient(135deg, #1e5799 0%, #207cca 51%, #2989d8 100%);
-            color: #fff;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 20px;
-        }
-        
-        .container {
-            max-width: 800px;
-            width: 100%;
-            background-color: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 40px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-        }
-        
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-        }
-        
-        p {
-            font-size: 1.2rem;
-            margin-bottom: 40px;
-            opacity: 0.9;
-        }
-        
-        .buttons-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 20px;
-            margin-top: 20px;
-        }
-        
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 15px 30px;
-            background: linear-gradient(45deg, #ff8a00, #e52e71);
-            color: white;
-            text-decoration: none;
-            border-radius: 50px;
-            font-size: 1.2rem;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-            min-width: 220px;
-            border: none;
-            cursor: pointer;
-        }
-        
-        .btn:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-            background: linear-gradient(45deg, #e52e71, #ff8a00);
-        }
-        
-        .btn:active {
-            transform: translateY(0);
-        }
-        
-        .btn i {
-            margin-left: 10px;
-            font-size: 1.4rem;
-        }
-        
-        .footer {
-            margin-top: 40px;
-            font-size: 0.9rem;
-            opacity: 0.7;
-        }
-        
-        @media (max-width: 600px) {
-            .container {
-                padding: 25px;
-            }
-            
-            h1 {
-                font-size: 2rem;
-            }
-            
-            .btn {
-                min-width: 100%;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>بوابة الخدمات الإلكترونية</title>
+  <meta name="description" content="حاسبات إلكترونية: التقاعد، مستحقات الراتب، والإجازة غير مدفوعة الراتب.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #14213a;
+      --header-bg: #14213a;
+      --header-text: #ffffff;
+      --header-muted: #c3cde0;
+      --page-bg: #f3f5f8;
+      --surface: #ffffff;
+      --border: #d5dbe5;
+      --text: #1b2433;
+      --muted: #566176;
+      --accent: #0d6b4f;
+      --accent-soft: #e6f3ee;
+      --flag-red: #c8102e;
+      --flag-white: #ffffff;
+      --flag-green: #0d8a5f;
+      --focus: #b8860b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --header-bg: #0c1527;
+        --page-bg: #111826;
+        --surface: #182133;
+        --border: #2b3750;
+        --text: #e8ecf4;
+        --muted: #a3afc4;
+        --accent: #5cc4a0;
+        --accent-soft: #1c3a33;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { color-scheme: light dark; }
+
+    body {
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: var(--page-bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.7;
+    }
+
+    .flag-bar {
+      height: 6px;
+      background: linear-gradient(to left,
+        var(--flag-red) 0 33.33%,
+        var(--flag-white) 33.33% 66.66%,
+        var(--flag-green) 66.66% 100%);
+    }
+
+    .site-header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 44px 20px 40px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wrap { max-width: 880px; margin: 0 auto; }
+
+    .site-header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .site-header p {
+      margin-top: 8px;
+      color: var(--header-muted);
+      font-size: 1.05rem;
+    }
+
+    main {
+      flex: 1;
+      padding: 36px 20px 24px;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .section-title { border-bottom-color: var(--accent); }
+    }
+
+    .services { list-style: none; }
+
+    .service {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 20px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 0;
+      color: inherit;
+      text-decoration: none;
+      transition: background-color .15s ease;
+    }
+
+    .services li:first-child .service { border-top: 1px solid var(--border); }
+
+    .service:hover { background: var(--accent-soft); }
+
+    .service:focus-visible,
+    .btn-retry:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: -3px;
+    }
+
+    .service-icon {
+      flex: none;
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 4px;
+    }
+
+    .service-icon svg { width: 26px; height: 26px; }
+
+    .service-body { flex: 1; min-width: 0; }
+
+    .service-name { font-size: 1.15rem; font-weight: 600; }
+
+    .service-desc { color: var(--muted); font-size: .95rem; }
+
+    .service-go {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: .95rem;
+    }
+
+    .service-go svg { width: 18px; height: 18px; }
+
+    .site-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 24px 20px;
+    }
+
+    .footer-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .counter {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .counter-label { color: var(--muted); font-size: .95rem; }
+
+    .counter-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      min-width: 3ch;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .copyright { color: var(--muted); font-size: .9rem; }
+
+    @media (max-width: 560px) {
+      .site-header { padding: 32px 16px 28px; }
+      .service { flex-wrap: wrap; gap: 12px; }
+      .service-go { width: 100%; justify-content: flex-start; padding-right: 66px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>بوابة الخدمات الإلكترونية</h1>
-        <p>اختر الخدمة التي تريد الوصول إليها</p>
-        
-        <div class="buttons-container">
-            <a href="https://www.jaboob.com/spf.html" class="btn">
-                <i>🏦</i> حاسبة التقاعد
-            </a>
 
-            <a href="https://www.jaboob.com/index1.html" class="btn">
-                <i>📝</i> حاسبة مستحقات الراتب
-            </a>
+  <div class="flag-bar" aria-hidden="true"></div>
 
-            <a href="https://www.jaboob.com/dghs.html" class="btn">
-                <i>📅</i> حاسبة اجازة غير مدفوعة الراتب
-            </a>
-        </div>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>بوابة الخدمات الإلكترونية</h1>
+      <p>اختر الخدمة التي تريد الوصول إليها</p>
     </div>
-    
-    <div class="footer">
+  </header>
 
-        جميع الحقوق محفوظة (محمد جعبوب) &copy; 2025
+  <main>
+    <div class="wrap">
+      <h2 class="section-title">الخدمات المتاحة</h2>
+
+      <ul class="services">
+        <li>
+          <a class="service" href="https://www.jaboob.com/spf.html">
+            <span class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M10 10v8M14 10v8M19 10v8"/><path d="M3 21h18"/></svg>
+            </span>
+            <span class="service-body">
+              <span class="service-name">حاسبة التقاعد</span><br>
+              <span class="service-desc">احسب مستحقاتك التقاعدية</span>
+            </span>
+            <span class="service-go">فتح الخدمة
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </span>
+          </a>
+        </li>
+
+        <li>
+          <a class="service" href="https://www.jaboob.com/index1.html">
+            <span class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="15" r="1.5"/></svg>
+            </span>
+            <span class="service-body">
+              <span class="service-name">حاسبة مستحقات الراتب</span><br>
+              <span class="service-desc">احسب مستحقاتك من الراتب</span>
+            </span>
+            <span class="service-go">فتح الخدمة
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </span>
+          </a>
+        </li>
+
+        <li>
+          <a class="service" href="https://www.jaboob.com/dghs.html">
+            <span class="service-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            </span>
+            <span class="service-body">
+              <span class="service-name">حاسبة إجازة غير مدفوعة الراتب</span><br>
+              <span class="service-desc">احسب أثر الإجازة غير المدفوعة على راتبك</span>
+            </span>
+            <span class="service-go">فتح الخدمة
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </span>
+          </a>
+        </li>
+      </ul>
     </div>
-    
-<!-- عداد الزوار -->
-<div style="background:#f9f9f9; border:1px solid #ddd; border-radius:12px; padding:15px 20px; text-align:center; font-family:'Cairo', sans-serif; direction:rtl; margin:20px auto; max-width:900px;">
-  <div style="font-size:32px; font-weight:bold; color:#000000;" id="totalVisits">⏳</div>
-  <div style="color:#555; margin-bottom:10px;">زائر</div>
-</div>
+  </main>
 
-<script>
-  (async function() {
-    const namespace = 'jaboob-spf-visitors';
-    const visitsElement = document.getElementById('totalVisits');
-    
-    try {
-      const res = await fetch('https://api.countapi.xyz/hit/' + namespace + '/visits');
-      if (!res.ok) throw new Error('الاستجابة فشلت');
-      const data = await res.json();
-      visitsElement.textContent = data.value.toLocaleString('ar-EG');
-    } catch(e) {
-      console.error('فشل تحميل العداد:', e);
-      visitsElement.textContent = '---';
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="counter" role="status" aria-live="polite">
+        <span class="counter-label">عدد الزيارات</span>
+        <span class="counter-value" id="visitCount">...</span>
+      </div>
+      <div class="copyright">جميع الحقوق محفوظة (محمد جعبوب) &copy; 2025</div>
+    </div>
+  </footer>
+
+  <script>
+    // عداد الزيارات
+    // لتغيير العداد أو البدء من جديد: غيّر قيمة COUNTER_KEY إلى اسم آخر فريد.
+    var COUNTER_KEY = 'jaboob-spf-visitors';
+    var COUNTER_URL = 'https://countapi.mileshilliard.com/api/v1/hit/' + COUNTER_KEY;
+
+    function showCount(text) {
+      document.getElementById('visitCount').textContent = text;
     }
-  })();
-</script>
 
+    fetch(COUNTER_URL)
+      .then(function (res) {
+        if (!res.ok) { throw new Error('HTTP ' + res.status); }
+        return res.json();
+      })
+      .then(function (data) {
+        showCount(Number(data.value).toLocaleString('ar-EG'));
+      })
+      .catch(function (err) {
+        console.error('تعذر تحميل العداد:', err);
+        showCount('---');
+      });
+  </script>
 
 </body>
 </html>
