@@ -77,9 +77,10 @@ $("f").addEventListener("submit", e => {
     const fast = chosen.every(r => r.level >= 4);
     html = "<h2>" + (fast ? "مستوفٍ لشروط المسار السريع" : "المسار المرن (بالمفاضلة)") + "</h2>"
       + '<div class="score">' + (perf + comp).toFixed(2) + " / 100</div>"
-      + "<div>متوسط التقارير: " + avg.toFixed(2) + "%</div>"
-      + "<div>درجة الأداء: " + perf.toFixed(2) + " من 75</div>"
-      + "<div>الكفاءة الفردية: " + comp.toFixed(2) + " من 25</div>"
+      + "<div>مجموع التقارير الثلاثة: " + chosen.map(r => r.pct).join(" + ") + " = " + chosen.reduce((t, r) => t + r.pct, 0).toFixed(2) + "</div>"
+      + "المتوسط<div>المجموع ÷ 3 = " + avg.toFixed(2) + "</div>"
+      + "<div>المتوسط × 75% = " + perf.toFixed(2) + "</div>"
+      + "<div>الاستعداد " + (+$("c1").value) + " + المهارات " + (+$("c2").value) + " = " + comp.toFixed(2) + "</div>"
       + "<div>الترقية من الدرجة " + g + " إلى الدرجة " + (g - 1) + "</div>"
       + (fast ? "<small>الدرجة من 100 معروضة للاطلاع، فهي تخص المسار المرن.</small>" : "<small>الترقية في حدود الاعتمادات المالية وحسب ترتيب المفاضلة.</small>");
   }
