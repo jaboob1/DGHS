@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة منظومة الترقيات</title>
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#14231f;--mute:#566a64;--line:#c9d8d3;--main:#0b6b57;--on:#fff;--bad:#a8321f}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1917;--card:#172522;--ink:#e8f1ee;--mute:#9db3ac;--line:#31463f;--main:#4cc2a4;--on:#06241d;--bad:#ff9a87}}
+body{margin:0;background:var(--bg);font-family:Tahoma,"Segoe UI",sans-serif}
+.pc{max-width:560px;margin:auto;padding:16px;color:var(--ink);line-height:1.7}
+.pc *{box-sizing:border-box}
+.pc h1{font-size:1.35rem;margin:8px 0 16px}
+.pc form,.pc .res{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.pc label{display:block;margin-bottom:12px;font-weight:bold;font-size:.95rem}
+.pc select,.pc input{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}
+.pc button{padding:12px 18px;font:inherit;font-weight:bold;border-radius:8px;border:1px solid var(--main);cursor:pointer}
+.pc .go{background:var(--main);color:var(--on)}
+.pc .rs{background:transparent;color:var(--main)}
+.pc .res{margin-top:12px}
+.pc .score{font-size:2.6rem;font-weight:bold;color:var(--main)}
+.pc .bad{color:var(--bad)}
+.pc small{color:var(--mute);display:block}
+</style>
+</head>
+<body>
+<div class="pc">
+<h1>حاسبة منظومة الترقيات للموظفين المدنيين</h1>
+<form id="f">
+<label>الدرجة المالية الحالية<select id="grade"></select></label>
+<label>مدة البقاء في الدرجة الحالية
+<select id="years"><option value="1">سنة واحدة</option><option value="2">سنتان</option><option value="3" selected>3 سنوات فأكثر</option></select></label>
+<label>العقوبات الإدارية
+<select id="pen"><option value="">لا توجد عقوبة سارية</option><option value="6">خصم 6 إلى 15 يوماً (مانع 6 أشهر)</option><option value="9">خصم أكثر من 15 يوماً أو خفض راتب (مانع 9 أشهر)</option></select></label>
+<label>التقرير الأول (الأقدم)<select class="rep"></select></label>
+<label>التقرير الثاني (الأوسط)<select class="rep"></select></label>
+<label>التقرير الثالث (الأخير)<select class="rep"></select></label>
+<label>الاستعداد لتولي وظيفة أعلى (من 12.5)<input id="c1" type="number" min="0" max="12.5" step="0.5" required inputmode="decimal"></label>
+<label>تطور المهارات والقدرات (من 12.5)<input id="c2" type="number" min="0" max="12.5" step="0.5" required inputmode="decimal"></label>
+<button class="go" type="submit">احسب الدرجة</button>
+<button class="rs" type="reset">إعادة ضبط</button>
+</form>
+<div class="res" id="out" hidden aria-live="polite"></div>
+</div>
+<script>
+// النسب المحتسبة لكل تقدير (عدّلها من هنا)
+const RATINGS = [
+  {name:"يفوق التوقعات", level:5, pct:100},
+  {name:"ممتاز",        level:4, pct:99.99},
+  {name:"جيد جداً",     level:3, pct:89.99},
+  {name:"جيد",          level:2, pct:79.99},
+  {name:"ضعيف",         level:1, pct:0}   // يمنع الترقية
+];
+const $ = id => document.getElementById(id);
+const reps = [...document.querySelectorAll(".rep")];
+
+for (let g = 12; g >= 2; g--) $("grade").add(new Option("الدرجة " + g, g, false, g === 10));
+reps.forEach(s => RATINGS.forEach(r => s.add(new Option(r.name, r.level, r.level === 4, r.level === 4))));
+
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  const chosen = reps.map(s => RATINGS.find(r => r.level === +s.value));
+  const avg = chosen.reduce((t, r) => t + r.pct, 0) / 3;
+  const perf = avg * 0.75;                       // من 75
+  const comp = +$("c1").value + +$("c2").value;  // من 25
+  const g = +$("grade").value;
+
+  const blocks = [];
+  if (+$("years").value < 3) blocks.push("لم تكمل 3 سنوات في الدرجة الحالية.");
+  if ($("pen").value) blocks.push("توجد عقوبة تمنع الترقية لمدة " + $("pen").value + " أشهر.");
+  if (chosen.some(r => r.level === 1)) blocks.push("يشترط ألا يقل أي تقرير عن «جيد».");
+
+  let html;
+  if (blocks.length) {
+    html = '<h2 class="bad">غير مستوفٍ لشروط الترقية</h2><ul>' + blocks.map(b => "<li>" + b + "</li>").join("") + "</ul>";
+  } else {
+    const fast = chosen.every(r => r.level >= 4);
+    html = "<h2>" + (fast ? "مستوفٍ لشروط المسار السريع" : "المسار المرن (بالمفاضلة)") + "</h2>"
+      + '<div class="score">' + (perf + comp).toFixed(2) + " / 100</div>"
+      + "<div>متوسط التقارير: " + avg.toFixed(2) + "%</div>"
+      + "<div>درجة الأداء: " + perf.toFixed(2) + " من 75</div>"
+      + "<div>الكفاءة الفردية: " + comp.toFixed(2) + " من 25</div>"
+      + "<div>الترقية من الدرجة " + g + " إلى الدرجة " + (g - 1) + "</div>"
+      + (fast ? "<small>الدرجة من 100 معروضة للاطلاع، فهي تخص المسار المرن.</small>" : "<small>الترقية في حدود الاعتمادات المالية وحسب ترتيب المفاضلة.</small>");
+  }
+  $("out").innerHTML = html + "<small>نتيجة استرشادية وليست قراراً رسمياً.</small>";
+  $("out").hidden = false;
+  $("out").scrollIntoView({behavior:"smooth", block:"nearest"});
+});
+$("f").addEventListener("reset", () => $("out").hidden = true);
+</script>
+</body>
+</html>
