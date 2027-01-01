@@ -17,6 +17,8 @@ body{margin:0;background:var(--bg);font-family:Tahoma,"Segoe UI",sans-serif}
 .pc .comp{margin:20px 0 16px;padding:14px;border:2px solid var(--main);border-radius:10px}
 .pc .comp h2{font-size:1.05rem;color:var(--main);margin:0 0 8px}
 .pc .comp p{margin:0 0 14px;padding:8px 10px;background:var(--bg);border-radius:8px;font-size:.9rem;border:1px solid var(--line)}
+.pc .comp h3{font-size:.98rem;margin:12px 0 4px}
+.pc .comp ul,.pc .comp ol{margin:0 0 10px;padding-inline-start:22px}
 .pc button{padding:12px 18px;font:inherit;font-weight:bold;border-radius:8px;border:1px solid var(--main);cursor:pointer}
 .pc .go{background:var(--main);color:var(--on)}
 .pc .rs{background:transparent;color:var(--main)}
@@ -44,7 +46,7 @@ body{margin:0;background:var(--bg);font-family:Tahoma,"Segoe UI",sans-serif}
 </section>
 <section class="comp" aria-labelledby="compTitle">
 <h2 id="compTitle">تقييم الكفاءة الفردية من الرئيس المباشر (بحد أقصى 25 درجة للمسار المرن):</h2>
-<p>توزع الدرجات على المرشحين وفق شرائح النسب: (20-25 لأعلى 10%)، (15-19 لـ 35%)، (10-14 لـ 50%)، (1-9 لـ 5%).</p>
+<p>توزع الدرجات على المرشحين وفق شرائح النسب: (20-25 لأعلى 10%)، (15-19.9 لـ 35%)، (10-14.9 لـ 50%)، (1-9.9 لـ 5%).</p>
 <label>الاستعداد لتولي وظيفة أعلى (من 12.5)<input id="c1" type="number" min="1" max="12.5" step="any" required inputmode="decimal"></label>
 <label>تطور المهارات والقدرات (من 12.5)<input id="c2" type="number" min="1" max="12.5" step="any" required inputmode="decimal"></label>
 </section>
@@ -52,6 +54,31 @@ body{margin:0;background:var(--bg);font-family:Tahoma,"Segoe UI",sans-serif}
 <button class="rs" type="reset">إعادة ضبط</button>
 </form>
 <div class="res" id="out" hidden aria-live="polite"></div>
+<section class="comp" aria-labelledby="noteTitle">
+<h2 id="noteTitle">ملاحظات</h2>
+<h3>أساس المفاضلة: 100 درجة</h3>
+<ul>
+<li><b>75 درجة:</b> الأداء الوظيفي، تحسب ¾ متوسط أعلى 3 تقارير في الدرجة الحالية.</li>
+<li><b>25 درجة:</b> الكفاءة الفردية: الاستعداد لوظيفة أعلى (12.5) + تطور المهارات والقدرات (12.5).</li>
+</ul>
+<h3>توزيع درجات الكفاءة الفردية لعدد الموظفين</h3>
+<ul>
+<li>20 - 25 بحد أقصى 10%</li>
+<li>15 - 19.9 بحد أقصى 35%</li>
+<li>10 - 14.9 بحد أقصى 50%</li>
+<li>1 - 9.9 بحد أقصى 5%</li>
+</ul>
+<p>يضع الرئيس المباشر التقييم ويعتمده الرئيس الأعلى.</p>
+<h3>عند التساوي تتم المفاضلة بالترتيب:</h3>
+<ol>
+<li>آخر تقريرين</li>
+<li>آخر تقرير</li>
+<li>الأقدم في شغل الدرجة المالية</li>
+<li>الأقدم في التعيين</li>
+<li>الأكبر سناً</li>
+</ol>
+<p><b>الشروط الخاصة:</b> توفر الاعتماد + 3 تقارير لا تقل عن «جيد».</p>
+</section>
 </div>
 <script>
 // النسب المحتسبة لكل تقدير (عدّلها من هنا)
