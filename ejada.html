@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حاسبة منظومة الترقيات</title>
 <style>
-:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#14231f;--mute:#566a64;--line:#c9d8d3;--main:#0b6b57;--on:#fff;--bad:#a8321f}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1917;--card:#172522;--ink:#e8f1ee;--mute:#9db3ac;--line:#31463f;--main:#4cc2a4;--on:#06241d;--bad:#ff9a87}}
+:root{color-scheme:light;--bg:#ffffff;--card:#fff;--ink:#14231f;--mute:#566a64;--line:#c9d8d3;--main:#0b6b57;--on:#fff;--bad:#a8321f}
 body{margin:0;background:var(--bg);font-family:Tahoma,"Segoe UI",sans-serif}
 .pc{max-width:560px;margin:auto;padding:16px;color:var(--ink);line-height:1.7}
 .pc *{box-sizing:border-box}
@@ -15,6 +14,9 @@ body{margin:0;background:var(--bg);font-family:Tahoma,"Segoe UI",sans-serif}
 .pc form,.pc .res{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .pc label{display:block;margin-bottom:12px;font-weight:bold;font-size:.95rem}
 .pc select,.pc input{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}
+.pc .comp{margin:20px 0 16px;padding:14px;border:2px solid var(--main);border-radius:10px}
+.pc .comp h2{font-size:1.05rem;color:var(--main);margin:0 0 8px}
+.pc .comp p{margin:0 0 14px;padding:8px 10px;background:var(--bg);border-radius:8px;font-size:.9rem;border:1px solid var(--line)}
 .pc button{padding:12px 18px;font:inherit;font-weight:bold;border-radius:8px;border:1px solid var(--main);cursor:pointer}
 .pc .go{background:var(--main);color:var(--on)}
 .pc .rs{background:transparent;color:var(--main)}
@@ -34,11 +36,18 @@ body{margin:0;background:var(--bg);font-family:Tahoma,"Segoe UI",sans-serif}
 <select id="years"><option value="1">سنة واحدة</option><option value="2">سنتان</option><option value="3" selected>3 سنوات فأكثر</option></select></label>
 <label>العقوبات الإدارية
 <select id="pen"><option value="">لا توجد عقوبة سارية</option><option value="6">خصم 6 إلى 15 يوماً (مانع 6 أشهر)</option><option value="9">خصم أكثر من 15 يوماً أو خفض راتب (مانع 9 أشهر)</option></select></label>
+<section class="comp" aria-labelledby="repTitle">
+<h2 id="repTitle">أعلى 3 تقارير تقييم كفاية الأداء الوظيفي (منظومة إجادة) في الدرجة الحالية.</h2>
 <label>التقرير الأول (الأقدم)<select class="rep"></select></label>
 <label>التقرير الثاني (الأوسط)<select class="rep"></select></label>
 <label>التقرير الثالث (الأخير)<select class="rep"></select></label>
+</section>
+<section class="comp" aria-labelledby="compTitle">
+<h2 id="compTitle">تقييم الكفاءة الفردية من الرئيس المباشر (بحد أقصى 25 درجة للمسار المرن):</h2>
+<p>توزع الدرجات على المرشحين وفق شرائح النسب: (20-25 لأعلى 10%)، (15-19 لـ 35%)، (10-14 لـ 50%)، (1-9 لـ 5%).</p>
 <label>الاستعداد لتولي وظيفة أعلى (من 12.5)<input id="c1" type="number" min="1" max="12.5" step="any" required inputmode="decimal"></label>
 <label>تطور المهارات والقدرات (من 12.5)<input id="c2" type="number" min="1" max="12.5" step="any" required inputmode="decimal"></label>
+</section>
 <button class="go" type="submit">احسب الدرجة</button>
 <button class="rs" type="reset">إعادة ضبط</button>
 </form>
@@ -95,4 +104,3 @@ $("f").addEventListener("reset", () => $("out").hidden = true);
 </script>
 </body>
 </html>
-
