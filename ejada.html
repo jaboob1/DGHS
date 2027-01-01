@@ -26,6 +26,8 @@ body{margin:0;background:var(--bg);font-family:Tahoma,"Segoe UI",sans-serif}
 .pc .score{font-size:2.6rem;font-weight:bold;color:var(--main)}
 .pc .bad{color:var(--bad)}
 .pc small{color:var(--mute);display:block}
+.pc .counter{margin-top:16px;padding:12px;text-align:center;border-top:1px solid var(--line);color:var(--mute)}
+.pc .counter b{font-size:1.4rem;color:var(--main);margin-inline-start:8px}
 </style>
 </head>
 <body>
@@ -79,6 +81,7 @@ body{margin:0;background:var(--bg);font-family:Tahoma,"Segoe UI",sans-serif}
 </ol>
 <p><b>الشروط الخاصة:</b> توفر الاعتماد + 3 تقارير لا تقل عن «جيد».</p>
 </section>
+<div class="counter" role="status" aria-live="polite">عدد الزيارات <b id="visitCount">...</b></div>
 </div>
 <script>
 // النسب المحتسبة لكل تقدير (عدّلها من هنا)
@@ -128,6 +131,18 @@ $("f").addEventListener("submit", e => {
   $("out").scrollIntoView({behavior:"smooth", block:"nearest"});
 });
 $("f").addEventListener("reset", () => $("out").hidden = true);
+
+// عداد الزيارات: غيّر اسم المفتاح في آخر الرابط لبدء عداد جديد
+fetch("https://countapi.mileshilliard.com/api/v1/hit/jaboob-ejada-visitors")
+  .then(res => {
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  })
+  .then(data => $("visitCount").textContent = Number(data.value).toLocaleString("ar-EG"))
+  .catch(err => {
+    console.error("تعذر تحميل العداد:", err);
+    $("visitCount").textContent = "---";
+  });
 </script>
 </body>
 </html>
